@@ -25,7 +25,7 @@ export const StreamsScreen: React.FC<{
   };
 
   return (
-    <div className="flex flex-col min-h-full pb-24">
+    <div className="flex flex-col min-h-full pb-4">
       <header
         className="px-4 pt-4 pb-3 border-b border-[var(--encodal-outline)]/40"
         style={{
