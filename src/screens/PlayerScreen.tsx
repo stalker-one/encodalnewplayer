@@ -120,10 +120,6 @@ export const PlayerScreen: React.FC = () => {
       resolvedUrl.toLowerCase().includes('.m3u8') ||
       activeMedia.mimeType.toLowerCase().includes('mpegurl');
 
-    const isNativeHlsSupported =
-      video.canPlayType('application/vnd.apple.mpegurl') !== '' ||
-      video.canPlayType('application/x-mpegURL') !== '';
-
     const attachNativeSource = () => {
       video.preload = 'metadata';
       video.onloadedmetadata = () => {
