@@ -72,6 +72,7 @@ export const PlayerScreen: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const nativeLaunchKeyRef = useRef<string | null>(null);
   const hideHudTimerRef = useRef<number | null>(null);
 
   const [resolvedUrl, setResolvedUrl] = useState<string>('');
@@ -110,6 +111,17 @@ export const PlayerScreen: React.FC = () => {
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !resolvedUrl || !activeMedia) return;
+
+    const androidBridge = (window as Window & { EncodalAndroid?: { openNativePlayer: (uri: string, title: string, mimeType: string) => void } }).EncodalAndroid;
+    if (androidBridge && playerMode === "video") {
+      const launchKey = `${activeMedia.id}:${resolvedUrl}`;
+      if (nativeLaunchKeyRef.current !== launchKey) {
+        nativeLaunchKeyRef.current = launchKey;
+        androidBridge.openNativePlayer(resolvedUrl, activeMedia.title, activeMedia.mimeType || "");
+      }
+      return;
+    }
+    if (playerMode !== "video") nativeLaunchKeyRef.current = null;
 
     if (hlsRef.current) {
       hlsRef.current.destroy();
@@ -188,7 +200,7 @@ export const PlayerScreen: React.FC = () => {
       video.onerror = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resolvedUrl, activeMedia?.id, playerMode]);
+  }, [resolvedUrl, activeMedia?.id, activeMedia?.title, activeMedia?.mimeType, playerMode]);
 
   // Sync play/pause, rate, volume, EQ
   useEffect(() => {
