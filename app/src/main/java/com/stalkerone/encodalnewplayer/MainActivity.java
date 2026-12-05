@@ -71,6 +71,7 @@ public class MainActivity extends ComponentActivity {
     private final ExecutorService mediaExecutor = Executors.newSingleThreadExecutor();
     private volatile boolean pageLoaded = false;
     private boolean startupPermissionPrompted = false;
+    private volatile boolean nativePlayerLaunched = false;
 
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -267,6 +268,11 @@ public class MainActivity extends ComponentActivity {
         super.onResume();
         if (pageLoaded) {
             scanAndPushMediaToWeb();
+            if (nativePlayerLaunched && webView != null) {
+                nativePlayerLaunched = false;
+                webView.post(() -> webView.evaluateJavascript(
+                        "if (window.__encodalNativePlayerReturned) window.__encodalNativePlayerReturned();", null));
+            }
         }
     }
 
@@ -696,6 +702,7 @@ public class MainActivity extends ComponentActivity {
         public void openNativePlayer(String uri, String title, String mimeType) {
             if (uri == null || uri.trim().isEmpty()) return;
             runOnUiThread(() -> {
+                nativePlayerLaunched = true;
                 Intent intent = new Intent(MainActivity.this, NativePlayerActivity.class);
                 intent.putExtra(NativePlayerActivity.EXTRA_URI, uri);
                 intent.putExtra(NativePlayerActivity.EXTRA_TITLE, title == null ? "" : title);
