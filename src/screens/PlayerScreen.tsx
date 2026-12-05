@@ -112,8 +112,29 @@ export const PlayerScreen: React.FC = () => {
     const video = videoRef.current;
     if (!video || !resolvedUrl || !activeMedia) return;
 
-    // Keep Android playback inside Encodal's own PlayerScreen so the UI does not jump
-    // to a separate Activity. HLS is handled by hls.js when supported by WebView.
+    const androidBridge = (window as Window & {
+      EncodalAndroid?: { openWebsitePlayer?: (url: string, title: string) => void };
+    }).EncodalAndroid;
+
+    // A streaming portal page (for example aryplus.tv/shorts/...) is HTML, not a
+    // media file. Let its official web player run in an in-app Android WebView.
+    // Direct HLS/DASH/MP4 links continue through Encodal's media pipeline.
+    const pathname = (() => {
+      try { return new URL(resolvedUrl).pathname.toLowerCase(); }
+      catch { return resolvedUrl.toLowerCase().split('?')[0]; }
+    })();
+    const directMediaUrl = /\.(m3u8|mpd|mp4|m4v|webm|mov|mkv|ts|m4a|mp3|aac|ogg|wav)$/.test(pathname)
+      || activeMedia.mimeType.toLowerCase().includes('mpegurl')
+      || activeMedia.mimeType.toLowerCase().startsWith('video/');
+    const isRemotePage = /^https?:\/\//i.test(resolvedUrl) && !directMediaUrl;
+    if (androidBridge?.openWebsitePlayer && isRemotePage) {
+      const launchKey = `website:${activeMedia.id}:${resolvedUrl}`;
+      if (nativeLaunchKeyRef.current !== launchKey) {
+        nativeLaunchKeyRef.current = launchKey;
+        androidBridge.openWebsitePlayer(resolvedUrl, activeMedia.title);
+      }
+      return;
+    }
     nativeLaunchKeyRef.current = null;
 
     if (hlsRef.current) {
