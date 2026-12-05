@@ -125,6 +125,13 @@ export const PlayerScreen: React.FC = () => {
       hlsRef.current = hls;
       hls.loadSource(resolvedUrl);
       hls.attachMedia(video);
+      hls.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) {
+          showToast('Stream playback failed. Check the stream URL or try a supported video format.');
+          hls.destroy();
+          if (hlsRef.current === hls) hlsRef.current = null;
+        }
+      });
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         if (hls.audioTracks && hls.audioTracks.length > 0) {
           setAudioTrackLabels(
@@ -137,7 +144,7 @@ export const PlayerScreen: React.FC = () => {
         if (isPlaying) video.play().catch(() => {});
       });
     } else {
-      video.src = resolvedUrl;
+      video.preload = 'metadata';
       video.onloadedmetadata = () => {
         const dur = Number.isFinite(video.duration) ? Math.round(video.duration * 1000) : 0;
         if (dur > 0) setDurationMs(dur);
@@ -146,6 +153,17 @@ export const PlayerScreen: React.FC = () => {
         }
         if (isPlaying) video.play().catch(() => {});
       };
+      video.onerror = () => {
+        const mediaError = video.error;
+        const detail = mediaError?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED
+          ? 'This video format or codec is not supported by Android.'
+          : mediaError?.code === MediaError.MEDIA_ERR_NETWORK
+          ? 'Could not read the video file. Check media access and file availability.'
+          : 'Video could not be loaded. Try another file or format.';
+        showToast(detail);
+      };
+      video.src = resolvedUrl;
+      video.load();
     }
 
     return () => {
@@ -153,9 +171,11 @@ export const PlayerScreen: React.FC = () => {
         hlsRef.current.destroy();
         hlsRef.current = null;
       }
+      video.onloadedmetadata = null;
+      video.onerror = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resolvedUrl, activeMedia?.id]);
+  }, [resolvedUrl, activeMedia?.id, playerMode]);
 
   // Sync play/pause, rate, volume, EQ
   useEffect(() => {
