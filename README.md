@@ -21,7 +21,7 @@ npm run dev
 ## Android APK & GitHub Releases
 
 ### Download & Install on Android
-1. Open the repository's **Releases** page on GitHub (`https://github.com/stalker-one/EncodalPlayer/releases/latest`).
+1. Open the repository's **Releases** page on GitHub (`https://github.com/stalker-one/encodalnewplayer/releases/latest`).
 2. Under **Assets**, download `EncodalPlayer-v1.0.<build>.apk` on your Android device.
 3. Tap the downloaded `.apk` file and allow **Install unknown apps** for your browser or file manager if prompted, then tap **Install**.
 

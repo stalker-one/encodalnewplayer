@@ -1,4 +1,4 @@
-package com.example;
+package com.stalkerone.encodalnewplayer;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;

@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example"
+    namespace = "com.stalkerone.encodalnewplayer"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.aistudio.encodalplayer.mxk7q"
+        applicationId = "com.stalkerone.encodalnewplayer"
         minSdk = 24
         targetSdk = 36
         val ciBuildNumber = (project.findProperty("appVersionCode") as? String)?.toIntOrNull() ?: 1

@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { useEncodal } from '../store/useEncodalStore';
 import { formatFileSize } from '../utils/format';
-import { getReleasesPageUrl } from '../utils/githubUpdate';
+import { cleanRepoSlug, getReleasesPageUrl } from '../utils/githubUpdate';
 
 export const MeScreen: React.FC<{ onOpenLegal: () => void }> = ({ onOpenLegal }) => {
   const {
@@ -264,7 +264,7 @@ export const MeScreen: React.FC<{ onOpenLegal: () => void }> = ({ onOpenLegal })
           </a>
 
           <a
-            href="https://github.com/stalker-one/EncodalPlayer/issues"
+            href={`https://github.com/${cleanRepoSlug(settings.githubUpdateRepo)}/issues`}
             target="_blank"
             rel="noreferrer"
             className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-black/5 dark:hover:bg-white/5 text-left"

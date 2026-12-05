@@ -2,7 +2,7 @@ import { UpdateCheckResult } from '../types/media';
 
 export const APP_VERSION_NAME = '1.0.1';
 export const APP_BUILD_NUMBER = 1;
-export const DEFAULT_GITHUB_REPO = 'stalker-one/EncodalPlayer';
+export const DEFAULT_GITHUB_REPO = 'stalker-one/encodalnewplayer';
 
 export function cleanRepoSlug(repoSlug: string): string {
   const cleaned = repoSlug

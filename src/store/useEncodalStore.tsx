@@ -64,7 +64,7 @@ export const DEFAULT_SETTINGS: PlayerSettings = {
   hwAudioOffload: true,
   monoAudio: false,
   audioNormalization: false,
-  githubUpdateRepo: 'stalker-one/EncodalPlayer',
+  githubUpdateRepo: 'stalker-one/encodalnewplayer',
   verbosePlayerOverlay: false,
 };
 
@@ -178,9 +178,16 @@ const EncodalContext = createContext<EncodalContextValue | null>(null);
 export const EncodalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [media, setMedia] = useState<MediaEntry[]>(() => safeReadArray<MediaEntry>(STORAGE_KEYS.MEDIA, []));
   const [playlists, setPlaylists] = useState<Playlist[]>(() => safeReadArray<Playlist>(STORAGE_KEYS.PLAYLISTS, []));
-  const [settings, setSettings] = useState<PlayerSettings>(() =>
-    safeReadJson<PlayerSettings>(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS)
-  );
+  const [settings, setSettings] = useState<PlayerSettings>(() => {
+    const loaded = safeReadJson<PlayerSettings>(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
+    if (
+      !loaded.githubUpdateRepo ||
+      loaded.githubUpdateRepo.trim().toLowerCase() === 'stalker-one/encodalplayer'
+    ) {
+      return { ...loaded, githubUpdateRepo: DEFAULT_SETTINGS.githubUpdateRepo };
+    }
+    return loaded;
+  });
   const [eq, setEq] = useState<EqualizerState>(() => safeReadJson<EqualizerState>(STORAGE_KEYS.EQ, DEFAULT_EQ));
   const [transferHistory, setTransferHistory] = useState<TransferHistoryEntry[]>(() =>
     safeReadArray<TransferHistoryEntry>(STORAGE_KEYS.TRANSFER_HISTORY, [])
