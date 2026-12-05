@@ -336,7 +336,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               No matching files in {selectedFolder}.
             </div>
           ) : settings.libraryLayout === 'GRID' ? (
-            <div className="grid grid-cols-2 min-[420px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 min-w-0 items-stretch">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 min-w-0 items-stretch">
               {folderItems.map((entry) => (
                 <MediaGridCard
                   key={entry.id}
@@ -415,7 +415,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
           </div>
         ) : settings.listViewMode === 'FOLDERS' ? (
           settings.libraryLayout === 'GRID' ? (
-            <div className="grid grid-cols-2 min-[420px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 min-w-0 items-stretch">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 min-w-0 items-stretch">
               {folders.map(([folderName, items]) => (
                 <FolderGridTile
                   key={folderName}
@@ -438,7 +438,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
             </div>
           )
         ) : settings.libraryLayout === 'GRID' ? (
-          <div className="grid grid-cols-2 min-[420px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 min-w-0 items-stretch">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 min-w-0 items-stretch">
             {sortedMedia.map((entry) => (
               <MediaGridCard
                 key={entry.id}
