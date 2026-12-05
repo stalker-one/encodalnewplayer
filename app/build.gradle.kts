@@ -12,7 +12,7 @@ android {
         targetSdk = 36
         val ciBuildNumber = (project.findProperty("appVersionCode") as? String)?.toIntOrNull() ?: 1
         versionCode = ciBuildNumber
-        versionName = "1.0.5"
+        versionName = "1.0.6"
     }
 
     signingConfigs {
@@ -44,5 +44,8 @@ dependencies {
     implementation("androidx.core:core:1.18.0")
     implementation("androidx.media3:media3-exoplayer:1.6.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.6.1")
+    implementation("androidx.media3:media3-exoplayer-dash:1.6.1")
+    implementation("androidx.media3:media3-exoplayer-smoothstreaming:1.6.1")
+    implementation("androidx.media3:media3-exoplayer-rtsp:1.6.1")
     implementation("androidx.media3:media3-ui:1.6.1")
 }
