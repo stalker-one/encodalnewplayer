@@ -135,52 +135,53 @@ export const MusicScreen: React.FC<MusicScreenProps> = ({
       />
 
       <header
-        className="sticky top-0 z-20 px-4 pt-4 pb-3 backdrop-blur-md border-b border-[var(--encodal-outline)]/40"
+        className="sticky top-0 z-20 px-3 sm:px-5 pt-3.5 pb-3 backdrop-blur-md border-b border-[var(--encodal-outline)]/40"
         style={{
           background:
             'linear-gradient(180deg, var(--encodal-header-grad-start) 0%, var(--encodal-bg) 100%)',
         }}
       >
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             {selectedGroup && (
               <button
                 onClick={() => setSelectedGroup(null)}
-                className="p-1.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 shrink-0"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
             )}
-            <div>
-              <h1 className="font-display text-lg font-bold">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-base sm:text-lg font-bold truncate">
                 {selectedGroup || 'Music'}
               </h1>
-              <p className="text-[11px] text-[var(--encodal-text-muted)] tabular-nums">
+              <p className="text-[11px] text-[var(--encodal-text-muted)] tabular-nums truncate">
                 {audioItems.length} audio track{audioItems.length === 1 ? '' : 's'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             {audioItems.length > 0 && (
               <button
                 onClick={shuffleAll}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--encodal-accent)] text-white text-xs font-semibold whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] rounded-xl bg-[var(--encodal-accent)] text-white text-xs font-semibold whitespace-nowrap shrink-0"
+                title="Shuffle All"
               >
                 <Shuffle className="w-3.5 h-3.5" />
-                <span>Shuffle All</span>
+                <span className="hidden min-[380px]:inline">Shuffle All</span>
               </button>
             )}
             <button
               onClick={() => setSortAsc((s) => !s)}
-              className="p-2 rounded-xl bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/70"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/70"
               title="Toggle A-Z sort"
             >
               <ArrowDownUp className="w-4 h-4" />
             </button>
             <button
               onClick={() => audioInputRef.current?.click()}
-              className="p-2 rounded-xl bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/70"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/70"
               title="Import audio files"
             >
               <Plus className="w-4 h-4" />
@@ -248,17 +249,17 @@ export const MusicScreen: React.FC<MusicScreenProps> = ({
             </button>
           </div>
         ) : tab === 'Tracks' ? (
-          <div className="space-y-2">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
             {audioItems.map((entry) => renderTrackRow(entry, audioItems))}
           </div>
         ) : selectedGroup ? (
-          <div className="space-y-2">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
             {(grouped.find(([name]) => name === selectedGroup)?.[1] || []).map((entry, _, arr) =>
               renderTrackRow(entry, arr)
             )}
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {grouped.map(([name, items]) => (
               <button
                 key={name}

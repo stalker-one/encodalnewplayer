@@ -17,6 +17,15 @@ import { deleteMediaBlob, getMediaBlob, saveMediaBlob } from './idbStorage';
 import { inferMediaKind, probeMediaFile, sha256Pin } from '../utils/format';
 import { defaultAscendingFor } from '../utils/sorting';
 import { SAMPLE_STREAMS } from '../utils/themePresets';
+import {
+  AndroidMediaSyncPayload,
+  AndroidPermissionState,
+  DEFAULT_ANDROID_PERMISSION,
+  openAndroidAppSettings,
+  readAndroidPermissionState,
+  refreshAndroidDeviceMedia,
+  requestAndroidMediaPermissions,
+} from '../utils/androidBridge';
 
 const STORAGE_KEYS = {
   MEDIA: 'encodal_media_v1',
@@ -171,6 +180,11 @@ interface EncodalContextValue {
   sendFileToPeer: (peer: PeerDevice | null, entry: MediaEntry) => Promise<boolean>;
   broadcastPresence: () => void;
   exportMediaDownload: (entry: MediaEntry) => Promise<void>;
+  androidPermission: AndroidPermissionState;
+  isScanningDeviceMedia: boolean;
+  requestDeviceMediaAccess: () => void;
+  refreshDeviceMediaLibrary: () => void;
+  openDevicePermissionSettings: () => void;
 }
 
 const EncodalContext = createContext<EncodalContextValue | null>(null);
@@ -215,6 +229,10 @@ export const EncodalProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const toastTimerRef = useRef<number | null>(null);
   const blobUrlCacheRef = useRef<Map<string, string>>(new Map());
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
+  const [androidPermission, setAndroidPermission] = useState<AndroidPermissionState>(() =>
+    readAndroidPermissionState()
+  );
+  const [isScanningDeviceMedia, setIsScanningDeviceMedia] = useState(false);
 
   const [localDevice] = useState(() => ({
     name: `Encodal Web (${navigator.platform || 'Browser'})`,
@@ -282,6 +300,91 @@ export const EncodalProvider: React.FC<{ children: React.ReactNode }> = ({ child
       root.style.setProperty('--encodal-surface', isDark ? '#101318' : '#FFFFFF');
     }
   }, [settings.themeMode, settings.accentHex, settings.themeBgHex, settings.themeSurfaceHex]);
+
+  // Listen for Android MediaStore permission changes and scanned library syncs
+  useEffect(() => {
+    const applySyncPayload = (payload: AndroidMediaSyncPayload) => {
+      if (payload?.permissionState) {
+        setAndroidPermission({
+          ...DEFAULT_ANDROID_PERMISSION,
+          ...payload.permissionState,
+          isAndroid: true,
+        });
+      }
+      if (Array.isArray(payload?.items)) {
+        setMedia((prev) => {
+          const prevMap = new Map(prev.map((m) => [m.id, m]));
+          const customItems = prev.filter((m) => !m.id.startsWith('android_'));
+          const syncedItems: MediaEntry[] = payload.items.map((item) => {
+            const existing = prevMap.get(item.id);
+            return {
+              id: item.id,
+              title: item.title,
+              uri: item.uri,
+              mimeType: item.mimeType,
+              kind: item.kind,
+              durationMs: item.durationMs,
+              sizeBytes: item.sizeBytes,
+              width: item.width,
+              height: item.height,
+              frameRate: existing?.frameRate ?? 30,
+              folderName: item.folderName,
+              album: item.album ?? existing?.album,
+              artist: item.artist ?? existing?.artist,
+              isStream: false,
+              isFavorite: existing?.isFavorite ?? false,
+              isPrivate: existing?.isPrivate ?? false,
+              isTrashed: existing?.isTrashed ?? false,
+              trashedAt: existing?.trashedAt,
+              lastPositionMs: existing?.lastPositionMs ?? 0,
+              playCount: existing?.playCount ?? 0,
+              addedAt: item.addedAt || existing?.addedAt || Date.now(),
+              lastPlayedAt: existing?.lastPlayedAt ?? 0,
+              thumbnailDataUrl: item.thumbnailDataUrl || existing?.thumbnailDataUrl,
+              subtitleText: existing?.subtitleText,
+              subtitleName: existing?.subtitleName,
+            };
+          });
+          return [...syncedItems, ...customItems];
+        });
+      }
+      setIsScanningDeviceMedia(false);
+    };
+
+    window.__encodalOnAndroidMediaSync = applySyncPayload;
+    if (window.__encodalLastAndroidMediaSync) {
+      applySyncPayload(window.__encodalLastAndroidMediaSync);
+    } else if (window.EncodalAndroid) {
+      setIsScanningDeviceMedia(true);
+      refreshAndroidDeviceMedia();
+    }
+
+    return () => {
+      if (window.__encodalOnAndroidMediaSync === applySyncPayload) {
+        window.__encodalOnAndroidMediaSync = undefined;
+      }
+    };
+  }, []);
+
+  const requestDeviceMediaAccess = useCallback(() => {
+    if (!requestAndroidMediaPermissions()) {
+      showToast('Use Add Media or Link Folder to pick device files in browser mode');
+    }
+  }, [showToast]);
+
+  const refreshDeviceMediaLibrary = useCallback(() => {
+    if (window.EncodalAndroid) {
+      setIsScanningDeviceMedia(true);
+      refreshAndroidDeviceMedia();
+      showToast('Refreshing device media library...');
+    } else {
+      showToast('Media library refreshed');
+    }
+  }, [showToast]);
+
+  const openDevicePermissionSettings = useCallback(() => {
+    openAndroidAppSettings();
+  }, []);
 
   const activeLibraryMedia = useMemo(
     () => media.filter((m) => !m.isTrashed && !m.isPrivate),
@@ -940,6 +1043,11 @@ export const EncodalProvider: React.FC<{ children: React.ReactNode }> = ({ child
     sendFileToPeer,
     broadcastPresence,
     exportMediaDownload,
+    androidPermission,
+    isScanningDeviceMedia,
+    requestDeviceMediaAccess,
+    refreshDeviceMediaLibrary,
+    openDevicePermissionSettings,
   };
 
   return <EncodalContext.Provider value={value}>{children}</EncodalContext.Provider>;

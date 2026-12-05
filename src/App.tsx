@@ -130,7 +130,7 @@ const EncodalShell: React.FC = () => {
     isPlaying;
 
   return (
-    <div className="min-h-screen flex bg-[var(--encodal-bg)] text-[var(--encodal-text)]">
+    <div className="min-h-dvh w-full overflow-x-hidden flex bg-[var(--encodal-bg)] text-[var(--encodal-text)]">
       {/* Desktop / Tablet NavigationRail (>= 640px) */}
       <aside className="hidden sm:flex flex-col items-center w-20 py-5 border-r border-[var(--encodal-outline)]/60 bg-[var(--encodal-surface)] shrink-0 sticky top-0 h-screen z-30">
         <img
@@ -178,7 +178,7 @@ const EncodalShell: React.FC = () => {
             />
           )}
 
-          <nav className="sm:hidden grid grid-cols-5 bg-[var(--encodal-surface)]/95 backdrop-blur-md border-t border-[var(--encodal-outline)]/60 px-1 py-1.5">
+          <nav className="sm:hidden grid grid-cols-5 bg-[var(--encodal-surface)]/95 backdrop-blur-md border-t border-[var(--encodal-outline)]/60 px-1 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = mainTab === item.id;
@@ -186,7 +186,7 @@ const EncodalShell: React.FC = () => {
                 <button
                   key={item.id}
                   onClick={() => selectTab(item.id)}
-                  className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition ${
+                  className={`flex flex-col items-center justify-center min-h-[44px] py-1 rounded-xl transition ${
                     active ? 'text-[var(--encodal-accent)]' : 'text-[var(--encodal-text-muted)]'
                   }`}
                 >
@@ -229,7 +229,7 @@ const EncodalShell: React.FC = () => {
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#181D25] border border-[#303744] text-white text-xs font-medium shadow-2xl pointer-events-none">
+        <div className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] text-center px-4 py-2 rounded-full bg-[#181D25] border border-[#303744] text-white text-xs font-medium shadow-2xl pointer-events-none">
           {toastMessage}
         </div>
       )}
