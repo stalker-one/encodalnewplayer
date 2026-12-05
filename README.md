@@ -17,3 +17,20 @@ MX-style media player rewritten as a React + Vite + TypeScript + Tailwind CSS we
 npm install
 npm run dev
 ```
+
+## Android APK & GitHub Releases
+
+### Download & Install on Android
+1. Open the repository's **Releases** page on GitHub (`https://github.com/stalker-one/EncodalPlayer/releases/latest`).
+2. Under **Assets**, download `EncodalPlayer-v1.0.<build>.apk` on your Android device.
+3. Tap the downloaded `.apk` file and allow **Install unknown apps** for your browser or file manager if prompted, then tap **Install**.
+
+### Automated GitHub Release Builds
+Pushing to GitHub or running **Actions → Build and Release Encodal Player APK → Run workflow** builds the Vite web bundle, syncs it into `app/src/main/assets/www`, compiles the signed Android APK via Gradle, and publishes a new GitHub Release with the `.apk` attached.
+
+To sync web build assets locally before building Android:
+```bash
+npm run build:android-assets
+./gradlew assembleDebug
+```
+

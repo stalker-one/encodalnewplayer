@@ -10,8 +10,9 @@ android {
         applicationId = "com.aistudio.encodalplayer.mxk7q"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.1"
+        val ciBuildNumber = (project.findProperty("appVersionCode") as? String)?.toIntOrNull() ?: 1
+        versionCode = ciBuildNumber
+        versionName = "1.0.$ciBuildNumber"
     }
 
     signingConfigs {

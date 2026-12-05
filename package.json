@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "tsc -b && vite build",
     "lint": "tsc --noEmit",
-    "preview": "vite preview --host 0.0.0.0 --port 3000"
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "build:android-assets": "npm run build && rm -rf app/src/main/assets/www && mkdir -p app/src/main/assets/www && cp -r dist/* app/src/main/assets/www/"
   },
   "dependencies": {
     "hls.js": "^1.5.18",

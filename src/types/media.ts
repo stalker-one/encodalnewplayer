@@ -169,6 +169,10 @@ export interface UpdateCheckResult {
   latestVersion?: string;
   releaseUrl?: string;
   releaseNotes?: string;
+  apkDownloadUrl?: string;
+  apkFileName?: string;
+  apkSizeBytes?: number;
+  publishedAt?: string;
   message: string;
 }
 

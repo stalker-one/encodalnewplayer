@@ -3,6 +3,7 @@ import {
   ChevronRight,
   Cloud,
   Disc3,
+  Download,
   FileCheck2,
   FolderCog,
   Globe,
@@ -20,12 +21,14 @@ import {
 } from 'lucide-react';
 import { useEncodal } from '../store/useEncodalStore';
 import { formatFileSize } from '../utils/format';
+import { getReleasesPageUrl } from '../utils/githubUpdate';
 
 export const MeScreen: React.FC<{ onOpenLegal: () => void }> = ({ onOpenLegal }) => {
   const {
     activeLibraryMedia,
     privateMedia,
     trashedMedia,
+    settings,
     setMainTab,
     setMeRoute,
     setSettingsSection,
@@ -246,6 +249,19 @@ export const MeScreen: React.FC<{ onOpenLegal: () => void }> = ({ onOpenLegal })
             </div>
             <FileCheck2 className="w-4 h-4 text-[var(--encodal-text-muted)]" />
           </button>
+
+          <a
+            href={getReleasesPageUrl(settings.githubUpdateRepo)}
+            target="_blank"
+            rel="noreferrer"
+            className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-black/5 dark:hover:bg-white/5 text-left"
+          >
+            <div className="flex items-center gap-3">
+              <Download className="w-4 h-4 text-emerald-400" />
+              <span className="text-sm font-medium">Download Android APK</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[var(--encodal-text-muted)]" />
+          </a>
 
           <a
             href="https://github.com/stalker-one/EncodalPlayer/issues"

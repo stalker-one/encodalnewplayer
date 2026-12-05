@@ -1,21 +1,30 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Check,
   ChevronRight,
   Code2,
   Cpu,
+  Download,
+  ExternalLink,
   Globe,
   List,
   PlayCircle,
   RefreshCw,
   Settings2,
+  Smartphone,
   Subtitles,
   Volume2,
 } from 'lucide-react';
 import { AspectMode, DecoderMode, SettingsSection, UpdateCheckResult } from '../types/media';
 import { useEncodal } from '../store/useEncodalStore';
-import { checkLatestRelease, APP_VERSION_NAME, APP_BUILD_NUMBER } from '../utils/githubUpdate';
+import { formatFileSize } from '../utils/format';
+import {
+  checkLatestRelease,
+  getReleasesPageUrl,
+  APP_VERSION_NAME,
+  APP_BUILD_NUMBER,
+} from '../utils/githubUpdate';
 
 const SECTIONS: Array<{
   key: SettingsSection;
@@ -56,12 +65,18 @@ export const SettingsScreen: React.FC = () => {
     }
   };
 
-  const runUpdateCheck = async () => {
+  const runUpdateCheck = useCallback(async () => {
     setCheckingUpdate(true);
     const res = await checkLatestRelease(settings.githubUpdateRepo);
     setUpdateResult(res);
     setCheckingUpdate(false);
-  };
+  }, [settings.githubUpdateRepo]);
+
+  useEffect(() => {
+    if (settingsSection === 'general' && !updateResult && !checkingUpdate) {
+      void runUpdateCheck();
+    }
+  }, [settingsSection, updateResult, checkingUpdate, runUpdateCheck]);
 
   const currentMeta = SECTIONS.find((s) => s.key === settingsSection);
 
@@ -333,26 +348,63 @@ export const SettingsScreen: React.FC = () => {
               <input
                 type="text"
                 value={settings.githubUpdateRepo}
-                onChange={(e) => updateSettings({ githubUpdateRepo: e.target.value })}
+                onChange={(e) => {
+                  updateSettings({ githubUpdateRepo: e.target.value });
+                  setUpdateResult(null);
+                }}
                 className="w-full px-3 py-2 rounded-xl bg-[var(--encodal-bg)] border border-[var(--encodal-outline)] text-xs font-mono-label"
               />
             </div>
 
-            {updateResult && (
-              <div className="p-3 rounded-xl bg-[var(--encodal-bg)] border border-[var(--encodal-outline)] text-xs space-y-1">
-                <p className="font-semibold">{updateResult.message}</p>
-                {updateResult.releaseUrl && (
+            <div className="p-3.5 rounded-xl bg-[var(--encodal-bg)] border border-[var(--encodal-outline)] space-y-3">
+              <div className="flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                  <Smartphone className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold">Android APK Release</p>
+                  <p className="text-xs text-[var(--encodal-text-muted)] mt-0.5">
+                    {updateResult
+                      ? updateResult.message
+                      : 'Fetch the latest Android APK from GitHub Releases.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {updateResult?.apkDownloadUrl && (
                   <a
-                    href={updateResult.releaseUrl}
+                    href={updateResult.apkDownloadUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[var(--encodal-accent)] underline inline-block"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
                   >
-                    View Release on GitHub
+                    <Download className="w-3.5 h-3.5" />
+                    <span>
+                      Download {updateResult.apkFileName || 'Android APK'}
+                      {updateResult.apkSizeBytes
+                        ? ` (${formatFileSize(updateResult.apkSizeBytes)})`
+                        : ''}
+                    </span>
                   </a>
                 )}
+
+                <a
+                  href={updateResult?.releaseUrl || getReleasesPageUrl(settings.githubUpdateRepo)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--encodal-outline)] hover:border-[var(--encodal-accent)]/60 text-xs font-semibold transition"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Open GitHub Releases</span>
+                </a>
               </div>
-            )}
+
+              <p className="text-[11px] text-[var(--encodal-text-muted)] leading-relaxed">
+                On Android: download the <span className="font-mono-label">.apk</span> file, open it
+                from Downloads, and allow installing apps from your browser if prompted.
+              </p>
+            </div>
           </div>
         )}
 
