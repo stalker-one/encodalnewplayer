@@ -336,7 +336,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               No matching files in {selectedFolder}.
             </div>
           ) : settings.libraryLayout === 'GRID' ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+            <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 min-w-0">
               {folderItems.map((entry) => (
                 <MediaGridCard
                   key={entry.id}
@@ -348,7 +348,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 min-w-0">
               {folderItems.map((entry) => (
                 <VideoListRow
                   key={entry.id}
