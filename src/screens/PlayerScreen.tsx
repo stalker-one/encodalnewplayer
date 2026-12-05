@@ -95,6 +95,18 @@ export const PlayerScreen: React.FC = () => {
 
   const isPopup = playerMode === 'popup';
 
+  useEffect(() => {
+    const nativeWindow = window as Window & { EncodalNativePlayerReturned?: () => void; EncodalAndroid?: { openNativePlayer: (uri: string, title: string, mimeType: string) => void } };
+    if (!activeMedia || playerMode !== "video" || !nativeWindow.EncodalAndroid) return;
+    nativeWindow.EncodalNativePlayerReturned = () => {
+      nativeLaunchKeyRef.current = null;
+      closePlayer();
+    };
+    return () => {
+      delete nativeWindow.EncodalNativePlayerReturned;
+    };
+  }, [activeMedia?.id, playerMode, closePlayer]);
+
   // Resolve local IndexedDB blob or stream URI
   useEffect(() => {
     if (!activeMedia || (playerMode !== 'video' && playerMode !== 'popup')) return;
