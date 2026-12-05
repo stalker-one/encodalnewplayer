@@ -712,6 +712,20 @@ public class MainActivity extends ComponentActivity {
         }
 
         @JavascriptInterface
+        public void openWebsitePlayer(String url, String title) {
+            if (url == null || url.trim().isEmpty()) return;
+            Uri parsed = Uri.parse(url);
+            String scheme = parsed.getScheme();
+            if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) return;
+            runOnUiThread(() -> {
+                Intent intent = new Intent(MainActivity.this, WebsitePlayerActivity.class);
+                intent.putExtra(WebsitePlayerActivity.EXTRA_URL, url);
+                intent.putExtra(WebsitePlayerActivity.EXTRA_TITLE, title == null ? "Encodal Player" : title);
+                startActivity(intent);
+            });
+        }
+
+        @JavascriptInterface
         public void openAppSettings() {
             runOnUiThread(() -> {
                 Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
