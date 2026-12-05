@@ -68,8 +68,9 @@ public class NativePlayerActivity extends ComponentActivity {
             player.addListener(new Player.Listener() {
                 @Override
                 public void onPlayerError(PlaybackException error) {
-                    Toast.makeText(NativePlayerActivity.this,
-                            "Playback failed: " + error.getErrorCodeName(), Toast.LENGTH_LONG).show();
+                    String detail = "Playback failed: " + error.getErrorCodeName()
+                            + ". This file may use an unsupported codec, require network access, or have an invalid URL.";
+                    Toast.makeText(NativePlayerActivity.this, detail, Toast.LENGTH_LONG).show();
                 }
             });
 
@@ -78,9 +79,14 @@ public class NativePlayerActivity extends ComponentActivity {
             String lower = rawUri.toLowerCase();
             if (lower.contains(".m3u8") || (mime != null && mime.toLowerCase().contains("mpegurl"))) {
                 item.setMimeType(MimeTypes.APPLICATION_M3U8);
-            } else if (mime != null && !mime.trim().isEmpty()) {
-                item.setMimeType(mime);
+            } else if (lower.contains(".mpd") || (mime != null && mime.toLowerCase().contains("dash+xml"))) {
+                item.setMimeType(MimeTypes.APPLICATION_MPD);
+            } else if (lower.contains(".ism") || lower.contains(".isml")
+                    || (mime != null && mime.toLowerCase().contains("vnd.ms-sstr"))) {
+                item.setMimeType(MimeTypes.APPLICATION_SS);
             }
+            // For ordinary files, let Media3 sniff the container/codec instead of forcing
+            // a possibly inaccurate MIME type supplied by a MediaStore provider.
             player.setMediaItem(item.build());
             player.prepare();
             player.play();
