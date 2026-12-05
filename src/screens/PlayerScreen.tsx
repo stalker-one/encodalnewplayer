@@ -216,8 +216,19 @@ export const PlayerScreen: React.FC = () => {
       });
       hls.loadSource(resolvedUrl);
       hls.attachMedia(video);
+    } else if (isHls && androidBridge?.openNativePlayer) {
+      // If WebView does not support Media Source Extensions, bypass its video
+      // element and use Media3/ExoPlayer directly for the HLS playlist.
+      const launchKey = `native:${activeMedia.id}:${resolvedUrl}`;
+      if (nativeLaunchKeyRef.current !== launchKey) {
+        nativeLaunchKeyRef.current = launchKey;
+        androidBridge.openNativePlayer(
+          resolvedUrl,
+          activeMedia.title,
+          activeMedia.mimeType || 'application/vnd.apple.mpegurl'
+        );
+      }
     } else {
-      // Prefer the Android WebView native HLS pipeline when it advertises support.
       attachNativeSource();
     }
 
