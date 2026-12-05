@@ -74,14 +74,16 @@ html {
 #root {
   width: 100%;
   min-width: 0;
-  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: clip;
 }
 
 body {
   width: 100%;
   min-width: 0;
-  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   overflow-x: clip;
 }
