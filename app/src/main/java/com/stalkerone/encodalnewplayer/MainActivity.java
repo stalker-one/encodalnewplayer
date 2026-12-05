@@ -490,6 +490,16 @@ public class MainActivity extends ComponentActivity {
             AssetFileDescriptor afd = cr.openAssetFileDescriptor(contentUri, "r");
             if (afd == null) return null;
             long totalLength = afd.getLength();
+            // Some MediaStore providers report UNKNOWN_LENGTH (-1) on the AssetFileDescriptor
+            // even when the underlying file descriptor knows its size. Resolve that size so
+            // Android WebView can honour video seeking and byte-range requests.
+            if (totalLength <= 0) {
+                try {
+                    totalLength = afd.getParcelFileDescriptor().getStatSize();
+                } catch (Exception ignored) {
+                    // Fall back to a sequential stream if the provider cannot report a size.
+                }
+            }
             if (totalLength <= 0) {
                 FileInputStream fis = afd.createInputStream();
                 Map<String, String> headers = new HashMap<>();
