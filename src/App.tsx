@@ -130,7 +130,7 @@ const EncodalShell: React.FC = () => {
     isPlaying;
 
   return (
-    <div className="min-h-dvh w-full min-w-0 overflow-x-clip flex bg-[var(--encodal-bg)] text-[var(--encodal-text)]">
+    <div className="h-dvh max-h-dvh w-full min-w-0 overflow-hidden flex bg-[var(--encodal-bg)] text-[var(--encodal-text)]">
       {/* Desktop / Tablet NavigationRail (>= 640px) */}
       <aside className="hidden sm:flex flex-col items-center w-20 py-5 border-r border-[var(--encodal-outline)]/60 bg-[var(--encodal-surface)] shrink-0 sticky top-0 h-dvh z-30">
         <img
@@ -163,8 +163,8 @@ const EncodalShell: React.FC = () => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 min-h-dvh flex flex-col">
-        <div className="flex-1 min-w-0 min-h-0">{renderMainView()}</div>
+      <main className="h-dvh min-w-0 min-h-0 flex flex-col overflow-hidden flex-1">
+        <div className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain">{renderMainView()}</div>
 
         {/* Sticky MiniPlayer + Mobile Bottom Navigation */}
         <div className="mt-auto shrink-0 z-30">
