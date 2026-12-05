@@ -149,7 +149,7 @@ export const PlayerScreen: React.FC = () => {
       video.load();
     };
 
-    if (isHls && Hls.isSupported() && !isNativeHlsSupported) {
+    if (isHls && Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: false,
         lowLatencyMode: false,
@@ -157,12 +157,11 @@ export const PlayerScreen: React.FC = () => {
       });
       hlsRef.current = hls;
       hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) {
-          hls.destroy();
-          if (hlsRef.current === hls) hlsRef.current = null;
-          // Fall back to Android's native media pipeline when MSE/HLS.js cannot play this stream.
-          attachNativeSource();
-        }
+        if (!data.fatal) return;
+        hls.destroy();
+        if (hlsRef.current === hls) hlsRef.current = null;
+        // Try native playback once if HLS.js cannot load or decode the playlist.
+        attachNativeSource();
       });
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         if (hls.audioTracks && hls.audioTracks.length > 0) {
