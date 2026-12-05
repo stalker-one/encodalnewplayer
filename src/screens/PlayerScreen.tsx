@@ -97,7 +97,7 @@ export const PlayerScreen: React.FC = () => {
 
   useEffect(() => {
     const nativeWindow = window as Window & { __encodalNativePlayerReturned?: () => void; EncodalAndroid?: { openNativePlayer: (uri: string, title: string, mimeType: string) => void } };
-    if (!activeMedia || playerMode !== "video" || !nativeWindow.EncodalAndroid) return;
+    if (!activeMedia || (playerMode !== "video" && playerMode !== "popup") || !nativeWindow.EncodalAndroid) return;
     nativeWindow.__encodalNativePlayerReturned = () => {
       nativeLaunchKeyRef.current = null;
       closePlayer();
@@ -125,7 +125,7 @@ export const PlayerScreen: React.FC = () => {
     if (!video || !resolvedUrl || !activeMedia) return;
 
     const androidBridge = (window as Window & { EncodalAndroid?: { openNativePlayer: (uri: string, title: string, mimeType: string) => void } }).EncodalAndroid;
-    if (androidBridge && playerMode === "video") {
+    if (androidBridge && (playerMode === "video" || playerMode === "popup")) {
       const launchKey = `${activeMedia.id}:${resolvedUrl}`;
       if (nativeLaunchKeyRef.current !== launchKey) {
         nativeLaunchKeyRef.current = launchKey;
