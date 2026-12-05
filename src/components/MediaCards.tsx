@@ -68,7 +68,7 @@ export const FolderGridTile: React.FC<{
   return (
     <button
       onClick={onClick}
-      className="flex flex-col items-start p-3.5 rounded-2xl bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/60 hover:border-[var(--encodal-accent)]/50 transition text-left"
+      className="w-full min-w-0 flex flex-col items-start p-3.5 rounded-2xl bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/60 hover:border-[var(--encodal-accent)]/50 transition text-left"
     >
       <div
         className="w-11 h-11 rounded-xl flex items-center justify-center mb-3"
