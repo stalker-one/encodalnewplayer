@@ -95,18 +95,6 @@ export const PlayerScreen: React.FC = () => {
 
   const isPopup = playerMode === 'popup';
 
-  useEffect(() => {
-    const nativeWindow = window as Window & { __encodalNativePlayerReturned?: () => void; EncodalAndroid?: { openNativePlayer: (uri: string, title: string, mimeType: string) => void } };
-    if (!activeMedia || (playerMode !== "video" && playerMode !== "popup") || !nativeWindow.EncodalAndroid) return;
-    nativeWindow.__encodalNativePlayerReturned = () => {
-      nativeLaunchKeyRef.current = null;
-      closePlayer();
-    };
-    return () => {
-      delete nativeWindow.__encodalNativePlayerReturned;
-    };
-  }, [activeMedia?.id, playerMode, closePlayer]);
-
   // Resolve local IndexedDB blob or stream URI
   useEffect(() => {
     if (!activeMedia || (playerMode !== 'video' && playerMode !== 'popup')) return;
@@ -124,16 +112,9 @@ export const PlayerScreen: React.FC = () => {
     const video = videoRef.current;
     if (!video || !resolvedUrl || !activeMedia) return;
 
-    const androidBridge = (window as Window & { EncodalAndroid?: { openNativePlayer: (uri: string, title: string, mimeType: string) => void } }).EncodalAndroid;
-    if (androidBridge && !resolvedUrl.startsWith("blob:") && !resolvedUrl.startsWith("data:") && (playerMode === "video" || playerMode === "popup")) {
-      const launchKey = `${activeMedia.id}:${resolvedUrl}`;
-      if (nativeLaunchKeyRef.current !== launchKey) {
-        nativeLaunchKeyRef.current = launchKey;
-        androidBridge.openNativePlayer(resolvedUrl, activeMedia.title, activeMedia.mimeType || "");
-      }
-      return;
-    }
-    if (playerMode !== "video") nativeLaunchKeyRef.current = null;
+    // Keep Android playback inside Encodal's own PlayerScreen so the UI does not jump
+    // to a separate Activity. HLS is handled by hls.js when supported by WebView.
+    nativeLaunchKeyRef.current = null;
 
     if (hlsRef.current) {
       hlsRef.current.destroy();
