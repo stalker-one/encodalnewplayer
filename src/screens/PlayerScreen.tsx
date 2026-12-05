@@ -173,8 +173,14 @@ export const PlayerScreen: React.FC = () => {
 
     if (isHls && Hls.isSupported()) {
       const hls = new Hls({
-        enableWorker: false,
+        enableWorker: true,
         lowLatencyMode: false,
+        // Do not cap adaptive quality to the on-screen element size: allow 2160p
+        // variants when the source and this Android device can decode them.
+        capLevelToPlayerSize: false,
+        startLevel: -1,
+        maxBufferLength: 45,
+        maxMaxBufferLength: 120,
         backBufferLength: 30,
       });
       hlsRef.current = hls;
