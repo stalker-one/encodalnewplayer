@@ -96,14 +96,14 @@ export const PlayerScreen: React.FC = () => {
   const isPopup = playerMode === 'popup';
 
   useEffect(() => {
-    const nativeWindow = window as Window & { EncodalNativePlayerReturned?: () => void; EncodalAndroid?: { openNativePlayer: (uri: string, title: string, mimeType: string) => void } };
+    const nativeWindow = window as Window & { __encodalNativePlayerReturned?: () => void; EncodalAndroid?: { openNativePlayer: (uri: string, title: string, mimeType: string) => void } };
     if (!activeMedia || playerMode !== "video" || !nativeWindow.EncodalAndroid) return;
-    nativeWindow.EncodalNativePlayerReturned = () => {
+    nativeWindow.__encodalNativePlayerReturned = () => {
       nativeLaunchKeyRef.current = null;
       closePlayer();
     };
     return () => {
-      delete nativeWindow.EncodalNativePlayerReturned;
+      delete nativeWindow.__encodalNativePlayerReturned;
     };
   }, [activeMedia?.id, playerMode, closePlayer]);
 
