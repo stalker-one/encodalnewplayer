@@ -68,18 +68,37 @@ export const FolderGridTile: React.FC<{
   return (
     <button
       onClick={onClick}
-      className="w-full min-w-0 flex flex-col items-start p-3.5 rounded-2xl bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/60 hover:border-[var(--encodal-accent)]/50 transition text-left"
+      className="group w-full min-w-0 h-full flex flex-col items-stretch rounded-2xl overflow-hidden bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/70 hover:border-[var(--encodal-accent)]/70 hover:shadow-lg hover:shadow-black/10 active:scale-[0.99] transition-all text-left"
     >
-      <div
-        className="w-11 h-11 rounded-xl flex items-center justify-center mb-3"
-        style={{ backgroundColor: `${tint}20`, color: tint }}
-      >
-        <Folder className="w-6 h-6" fill="currentColor" fillOpacity={0.25} />
+      <div className="relative w-full aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#202938] to-[#0A0D12]">
+        {items.find((item) => item.thumbnailDataUrl)?.thumbnailDataUrl ? (
+          <img
+            src={items.find((item) => item.thumbnailDataUrl)?.thumbnailDataUrl}
+            alt=""
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center" style={{ color: tint }}>
+            <Folder className="w-12 h-12" fill="currentColor" fillOpacity={0.2} strokeWidth={1.4} />
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+        <span className="absolute bottom-2 left-2.5 rounded-lg bg-black/60 px-2 py-1 text-[10px] font-semibold text-white backdrop-blur-sm">
+          {items.length} {items.length === 1 ? 'file' : 'files'}
+        </span>
+        <span className="absolute top-2 right-2 rounded-lg bg-black/45 p-1.5 text-white backdrop-blur-sm">
+          <Folder className="w-4 h-4" />
+        </span>
       </div>
-      <p className="font-medium text-sm text-[var(--encodal-text)] truncate w-full">{folderName}</p>
-      <p className="text-xs text-[var(--encodal-text-muted)] tabular-nums mt-0.5">
-        {items.length} file{items.length === 1 ? '' : 's'}
-      </p>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 p-2.5 sm:p-3">
+        <p className="font-semibold text-xs sm:text-sm leading-snug text-[var(--encodal-text)] line-clamp-2 break-words min-h-[2.25rem]">{folderName}</p>
+        <p className="text-[10px] sm:text-xs text-[var(--encodal-text-muted)] tabular-nums truncate">
+          {items.reduce((total, item) => total + (item.sizeBytes || 0), 0) > 0
+            ? formatFileSize(items.reduce((total, item) => total + (item.sizeBytes || 0), 0))
+            : 'Media folder'}
+        </p>
+      </div>
     </button>
   );
 };
@@ -112,7 +131,7 @@ export const VideoListRow: React.FC<{
     >
       <button onClick={onPlay} className="relative w-28 aspect-video rounded-xl overflow-hidden bg-black/30 shrink-0">
         {settings.showThumbnails && entry.thumbnailDataUrl ? (
-          <img src={entry.thumbnailDataUrl} alt="" className="w-full h-full object-cover" />
+          <img src={entry.thumbnailDataUrl} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#181D25] to-[#090B0E] text-[#60A5FA]">
             {entry.isStream ? (
@@ -171,8 +190,8 @@ export const MediaGridCard: React.FC<{
       : 0;
 
   return (
-    <div className="rounded-2xl overflow-hidden bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/60 flex flex-col">
-      <button onClick={onPlay} className="relative aspect-video w-full bg-black/40">
+    <div className="group min-w-0 h-full rounded-2xl overflow-hidden bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/70 flex flex-col transition-all hover:border-[var(--encodal-accent)]/70 hover:shadow-lg hover:shadow-black/10">
+      <button onClick={onPlay} className="relative aspect-[4/3] sm:aspect-video w-full min-w-0 overflow-hidden bg-gradient-to-br from-[#202938] to-[#080B10]">
         {settings.showThumbnails && entry.thumbnailDataUrl ? (
           <img src={entry.thumbnailDataUrl} alt="" className="w-full h-full object-cover" />
         ) : (
@@ -191,10 +210,10 @@ export const MediaGridCard: React.FC<{
           </div>
         )}
       </button>
-      <div className="p-2.5 flex items-center gap-1.5">
+      <div className="p-2.5 sm:p-3 flex items-start gap-1.5 min-w-0 flex-1">
         <button onClick={onPlay} className="flex-1 min-w-0 text-left">
-          <p className="text-xs font-medium text-[var(--encodal-text)] truncate">{entry.title}</p>
-          <p className="text-[11px] text-[var(--encodal-text-muted)] truncate tabular-nums mt-0.5">
+          <p className="text-xs sm:text-sm font-semibold leading-snug text-[var(--encodal-text)] line-clamp-2 break-words min-h-[2.25rem]">{entry.title}</p>
+          <p className="text-[10px] sm:text-[11px] text-[var(--encodal-text-muted)] truncate tabular-nums mt-1">
             {getFormatBadge(entry.title, entry.mimeType)}
             {entry.sizeBytes > 0 ? ` · ${formatFileSize(entry.sizeBytes)}` : ''}
           </p>
