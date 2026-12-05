@@ -693,6 +693,18 @@ public class MainActivity extends ComponentActivity {
         }
 
         @JavascriptInterface
+        public void openNativePlayer(String uri, String title, String mimeType) {
+            if (uri == null || uri.trim().isEmpty()) return;
+            runOnUiThread(() -> {
+                Intent intent = new Intent(MainActivity.this, NativePlayerActivity.class);
+                intent.putExtra(NativePlayerActivity.EXTRA_URI, uri);
+                intent.putExtra(NativePlayerActivity.EXTRA_TITLE, title == null ? "" : title);
+                intent.putExtra(NativePlayerActivity.EXTRA_MIME, mimeType == null ? "" : mimeType);
+                startActivity(intent);
+            });
+        }
+
+        @JavascriptInterface
         public void openAppSettings() {
             runOnUiThread(() -> {
                 Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
