@@ -120,16 +120,48 @@ export const PlayerScreen: React.FC = () => {
       resolvedUrl.toLowerCase().includes('.m3u8') ||
       activeMedia.mimeType.toLowerCase().includes('mpegurl');
 
-    if (isHls && Hls.isSupported()) {
-      const hls = new Hls({ enableWorker: true });
+    const isNativeHlsSupported =
+      video.canPlayType('application/vnd.apple.mpegurl') !== '' ||
+      video.canPlayType('application/x-mpegURL') !== '';
+
+    const attachNativeSource = () => {
+      video.preload = 'metadata';
+      video.onloadedmetadata = () => {
+        const dur = Number.isFinite(video.duration) ? Math.round(video.duration * 1000) : 0;
+        if (dur > 0) setDurationMs(dur);
+        if (settings.resumePlayback && activeMedia.lastPositionMs > 1500 && activeMedia.lastPositionMs < dur - 2000) {
+          video.currentTime = activeMedia.lastPositionMs / 1000;
+        }
+        if (isPlaying) video.play().catch(() => {
+          showToast('Tap Play to start this media.');
+        });
+      };
+      video.onerror = () => {
+        const mediaError = video.error;
+        const detail = mediaError?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED
+          ? 'This format or stream is not supported by Android WebView.'
+          : mediaError?.code === MediaError.MEDIA_ERR_NETWORK
+          ? 'Could not read the stream or file. Check its URL, network access, or media permission.'
+          : 'Media could not be loaded. Try another URL or a supported format.';
+        showToast(detail);
+      };
+      video.src = resolvedUrl;
+      video.load();
+    };
+
+    if (isHls && Hls.isSupported() && !isNativeHlsSupported) {
+      const hls = new Hls({
+        enableWorker: false,
+        lowLatencyMode: false,
+        backBufferLength: 30,
+      });
       hlsRef.current = hls;
-      hls.loadSource(resolvedUrl);
-      hls.attachMedia(video);
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (data.fatal) {
-          showToast('Stream playback failed. Check the stream URL or try a supported video format.');
           hls.destroy();
           if (hlsRef.current === hls) hlsRef.current = null;
+          // Fall back to Android's native media pipeline when MSE/HLS.js cannot play this stream.
+          attachNativeSource();
         }
       });
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
@@ -141,29 +173,15 @@ export const PlayerScreen: React.FC = () => {
         if (settings.resumePlayback && activeMedia.lastPositionMs > 1500) {
           video.currentTime = activeMedia.lastPositionMs / 1000;
         }
-        if (isPlaying) video.play().catch(() => {});
+        if (isPlaying) video.play().catch(() => {
+          showToast('Tap Play to start this stream.');
+        });
       });
+      hls.loadSource(resolvedUrl);
+      hls.attachMedia(video);
     } else {
-      video.preload = 'metadata';
-      video.onloadedmetadata = () => {
-        const dur = Number.isFinite(video.duration) ? Math.round(video.duration * 1000) : 0;
-        if (dur > 0) setDurationMs(dur);
-        if (settings.resumePlayback && activeMedia.lastPositionMs > 1500 && activeMedia.lastPositionMs < dur - 2000) {
-          video.currentTime = activeMedia.lastPositionMs / 1000;
-        }
-        if (isPlaying) video.play().catch(() => {});
-      };
-      video.onerror = () => {
-        const mediaError = video.error;
-        const detail = mediaError?.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED
-          ? 'This video format or codec is not supported by Android.'
-          : mediaError?.code === MediaError.MEDIA_ERR_NETWORK
-          ? 'Could not read the video file. Check media access and file availability.'
-          : 'Video could not be loaded. Try another file or format.';
-        showToast(detail);
-      };
-      video.src = resolvedUrl;
-      video.load();
+      // Prefer the Android WebView native HLS pipeline when it advertises support.
+      attachNativeSource();
     }
 
     return () => {
