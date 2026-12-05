@@ -108,7 +108,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
     androidPermission.isAndroid && androidPermission.status === 'denied';
 
   return (
-    <div className="relative flex flex-col min-h-full pb-24">
+    <div className="relative flex flex-col min-h-full w-full min-w-0 pb-4">
       <input
         ref={fileInputRef}
         type="file"
@@ -278,7 +278,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
       </header>
 
       {/* Content */}
-      <div className="flex-1 px-3 sm:px-5 pt-3 space-y-3">
+      <div className="flex-1 min-w-0 px-3 sm:px-5 pt-3 space-y-3">
         {/* Android Partial / Denied Permission Banner */}
         {showAndroidLimitedBar && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/70">
