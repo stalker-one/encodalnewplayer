@@ -164,7 +164,7 @@ const EncodalShell: React.FC = () => {
 
       {/* Main Content */}
       <main className="h-dvh min-w-0 min-h-0 flex flex-col overflow-hidden flex-1">
-        <div className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain">{renderMainView()}</div>
+        <div className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain pb-24">{renderMainView()}</div>
 
         {/* Sticky MiniPlayer + Mobile Bottom Navigation */}
         <div className="mt-auto shrink-0 z-30">
@@ -178,7 +178,7 @@ const EncodalShell: React.FC = () => {
             />
           )}
 
-          <nav className="sm:hidden grid grid-cols-5 bg-[var(--encodal-surface)]/95 backdrop-blur-md border-t border-[var(--encodal-outline)]/60 px-1 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+          <nav className="fixed inset-x-0 bottom-0 z-40 sm:hidden grid grid-cols-5 bg-[var(--encodal-surface)]/95 backdrop-blur-md border-t border-[var(--encodal-outline)]/60 px-1 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = mainTab === item.id;
