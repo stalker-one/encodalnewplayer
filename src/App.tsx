@@ -130,9 +130,9 @@ const EncodalShell: React.FC = () => {
     isPlaying;
 
   return (
-    <div className="min-h-dvh w-full overflow-x-hidden flex bg-[var(--encodal-bg)] text-[var(--encodal-text)]">
+    <div className="min-h-full w-full min-w-0 overflow-x-clip flex bg-[var(--encodal-bg)] text-[var(--encodal-text)]">
       {/* Desktop / Tablet NavigationRail (>= 640px) */}
-      <aside className="hidden sm:flex flex-col items-center w-20 py-5 border-r border-[var(--encodal-outline)]/60 bg-[var(--encodal-surface)] shrink-0 sticky top-0 h-screen z-30">
+      <aside className="hidden sm:flex flex-col items-center w-20 py-5 border-r border-[var(--encodal-outline)]/60 bg-[var(--encodal-surface)] shrink-0 sticky top-0 h-dvh z-30">
         <img
           src="/assets/encodal/encodal_play_icon_1796204861732.jpg"
           alt="Encodal"
@@ -163,11 +163,11 @@ const EncodalShell: React.FC = () => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 flex flex-col">
-        <div className="flex-1">{renderMainView()}</div>
+      <main className="flex-1 min-w-0 min-h-0 flex flex-col">
+        <div className="flex-1 min-w-0 min-h-0">{renderMainView()}</div>
 
         {/* Sticky MiniPlayer + Mobile Bottom Navigation */}
-        <div className="sticky bottom-0 z-30">
+        <div className="sticky bottom-0 z-30 mt-auto shrink-0">
           {showMiniPlayer && activeMedia && (
             <MiniPlayer
               entry={activeMedia}
