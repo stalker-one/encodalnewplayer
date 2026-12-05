@@ -25,7 +25,10 @@ import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
+import androidx.media3.datasource.DefaultDataSource;
+import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.PlayerView;
 import androidx.media3.ui.TrackSelectionDialogBuilder;
 
@@ -196,7 +199,17 @@ public class NativePlayerActivity extends ComponentActivity {
         }
 
         try {
-            player = new ExoPlayer.Builder(this).build();
+            // Use an explicit HTTP transport for HLS/CDN URLs. Some CDNs reject the
+            // library's default user-agent or stall on the default network timeouts.
+            DefaultHttpDataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
+                    .setUserAgent("Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EncodalPlayer/1.0.7")
+                    .setConnectTimeoutMs(20000)
+                    .setReadTimeoutMs(30000)
+                    .setAllowCrossProtocolRedirects(true);
+            DefaultDataSource.Factory dataSourceFactory = new DefaultDataSource.Factory(this, httpFactory);
+            player = new ExoPlayer.Builder(this)
+                    .setMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory))
+                    .build();
             playerView.setPlayer(player);
             player.addListener(new Player.Listener() {
                 @Override public void onIsPlayingChanged(boolean isPlaying) { updatePlayPauseLabel(); }
@@ -217,7 +230,7 @@ public class NativePlayerActivity extends ComponentActivity {
                             break;
                         default:
                             message = "Playback failed (" + error.getErrorCodeName()
-                                    + "). The URL, permissions, stream, or codec may be unsupported.";
+                                    + "). Check that the stream URL is still valid and accessible; this server may require access permissions or a supported codec.";
                     }
                     Toast.makeText(NativePlayerActivity.this, message, Toast.LENGTH_LONG).show();
                 }
