@@ -125,7 +125,7 @@ export const PlayerScreen: React.FC = () => {
     if (!video || !resolvedUrl || !activeMedia) return;
 
     const androidBridge = (window as Window & { EncodalAndroid?: { openNativePlayer: (uri: string, title: string, mimeType: string) => void } }).EncodalAndroid;
-    if (androidBridge && (playerMode === "video" || playerMode === "popup")) {
+    if (androidBridge && !resolvedUrl.startsWith("blob:") && !resolvedUrl.startsWith("data:") && (playerMode === "video" || playerMode === "popup")) {
       const launchKey = `${activeMedia.id}:${resolvedUrl}`;
       if (nativeLaunchKeyRef.current !== launchKey) {
         nativeLaunchKeyRef.current = launchKey;
