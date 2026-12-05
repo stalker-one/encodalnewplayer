@@ -113,7 +113,7 @@ export const PlayerScreen: React.FC = () => {
     if (!video || !resolvedUrl || !activeMedia) return;
 
     const androidBridge = (window as Window & {
-      EncodalAndroid?: { openWebsitePlayer?: (url: string, title: string) => void };
+      EncodalAndroid?: { openWebsitePlayer?: (url: string, title: string) => void; openNativePlayer?: (uri: string, title: string, mimeType: string) => void };
     }).EncodalAndroid;
 
     // A streaming portal page (for example aryplus.tv/shorts/...) is HTML, not a
@@ -188,8 +188,18 @@ export const PlayerScreen: React.FC = () => {
         if (!data.fatal) return;
         hls.destroy();
         if (hlsRef.current === hls) hlsRef.current = null;
-        // Try native playback once if HLS.js cannot load or decode the playlist.
-        attachNativeSource();
+        // HLS.js runs inside WebView and can fail on cross-origin playlists/segments
+        // (CORS, signed redirects, or Android decoder limits). Fall back to Media3/ExoPlayer,
+        // which performs native HTTP/HLS requests without WebView CORS restrictions.
+        if (androidBridge?.openNativePlayer && isHls) {
+          const launchKey = `native:${activeMedia.id}:${resolvedUrl}`;
+          if (nativeLaunchKeyRef.current !== launchKey) {
+            nativeLaunchKeyRef.current = launchKey;
+            androidBridge.openNativePlayer(resolvedUrl, activeMedia.title, activeMedia.mimeType || 'application/vnd.apple.mpegurl');
+          }
+        } else {
+          attachNativeSource();
+        }
       });
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         if (hls.audioTracks && hls.audioTracks.length > 0) {
@@ -446,6 +456,7 @@ export const PlayerScreen: React.FC = () => {
         <video
           ref={videoRef}
           playsInline
+          poster={/aryzap\.com|aryplus\.tv/i.test(resolvedUrl) ? 'https://images.aryplus.tv/images/fimage.webp' : undefined}
           className={videoAspectClass}
           onTimeUpdate={(e) => {
             const v = e.currentTarget;
