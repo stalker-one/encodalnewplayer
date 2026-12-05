@@ -196,7 +196,7 @@ export const MediaGridCard: React.FC<{
           <img src={entry.thumbnailDataUrl} alt="" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#181D25] to-[#090B0E] text-[#60A5FA]">
-            {entry.isStream ? <Radio className="w-7 h-7" /> : <Video className="w-7 h-7" />}
+            {entry.isStream ? <Radio className="w-7 h-7" /> : entry.kind === 'audio' ? <Disc3 className="w-7 h-7" /> : entry.kind === 'image' ? <ImageIcon className="w-7 h-7" /> : <Video className="w-7 h-7" />}
           </div>
         )}
         {settings.showDurationField && entry.durationMs > 0 && (
