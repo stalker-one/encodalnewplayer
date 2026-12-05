@@ -57,6 +57,56 @@
   --encodal-header-grad-end: transparent;
 }
 
+/* Responsive sizing for mobile, tablet and desktop */
+html {
+  width: 100%;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+body {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+
+img,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+main,
+section,
+article,
+aside {
+  min-width: 0;
+}
+
+@media (max-width: 359px) {
+  #root {
+    font-size: 14px;
+  }
+}
+
 @layer base {
   html,
   body {
