@@ -35,7 +35,7 @@ export const StreamsScreen: React.FC<{
       >
         <h1 className="font-display text-lg font-bold">Network Streams</h1>
         <p className="text-xs text-[var(--encodal-text-muted)]">
-          Direct MP4, WebM, and adaptive HLS (.m3u8) streaming
+          Direct MP4/WebM, adaptive HLS (.m3u8), and supported streaming pages
         </p>
       </header>
 
