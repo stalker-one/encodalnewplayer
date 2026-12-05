@@ -278,7 +278,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
       </header>
 
       {/* Content */}
-      <div className="flex-1 min-w-0 px-3 sm:px-5 pt-3 space-y-3">
+      <div className="flex-1 min-w-0 px-2.5 sm:px-5 pt-3 pb-5 space-y-3 overflow-x-hidden">
         {/* Android Partial / Denied Permission Banner */}
         {showAndroidLimitedBar && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-[var(--encodal-surface)] border border-[var(--encodal-outline)]/70">
@@ -336,7 +336,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               No matching files in {selectedFolder}.
             </div>
           ) : settings.libraryLayout === 'GRID' ? (
-            <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 min-w-0">
+            <div className="grid grid-cols-2 min-[420px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 min-w-0 items-stretch">
               {folderItems.map((entry) => (
                 <MediaGridCard
                   key={entry.id}
@@ -415,7 +415,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
           </div>
         ) : settings.listViewMode === 'FOLDERS' ? (
           settings.libraryLayout === 'GRID' ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 min-[420px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 min-w-0 items-stretch">
               {folders.map(([folderName, items]) => (
                 <FolderGridTile
                   key={folderName}
@@ -438,7 +438,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
             </div>
           )
         ) : settings.libraryLayout === 'GRID' ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 min-[420px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 min-w-0 items-stretch">
             {sortedMedia.map((entry) => (
               <MediaGridCard
                 key={entry.id}
